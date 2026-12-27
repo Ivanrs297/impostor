@@ -49,7 +49,7 @@ test("solo el organizador avanza y un doble toque no se salta turnos", () => {
   assert.equal(r.s.game.idx, 1);
 });
 
-test("rondas, debate, votación y victoria civil", () => {
+test("rondas, debate, votación y victoria de los jugadores", () => {
   const r = room();
   r.go("start"); r.go("clues");
   for (let i = 0; i < 8; i++) r.go("next");
@@ -81,13 +81,13 @@ test("el impostor gana si adivina, sin importar acentos", () => {
 
 test("eliminar a un inocente sigue la partida o la termina", () => {
   const r = room(4); toDebate(r);
-  const civil = () => r.s.game.alive.find((id) => !r.s.game.impostors.includes(id));
-  const out = civil();
+  const inocente = () => r.s.game.alive.find((id) => !r.s.game.impostors.includes(id));
+  const out = inocente();
   voteFor(r, out); r.go("reveal");
   assert.equal(r.s.game.phase, "between");
   r.go("moreRound");
   assert.ok(!r.s.game.order.includes(out));
-  r.go("debate"); voteFor(r, civil()); r.go("reveal");
+  r.go("debate"); voteFor(r, inocente()); r.go("reveal");
   assert.equal(r.s.game.result.winner, "impostors");
 });
 

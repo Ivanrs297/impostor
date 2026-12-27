@@ -442,7 +442,7 @@ function endGame(winner, detail) {
   const impostorWin = winner === "impostors";
   $("end-title").textContent = impostorWin
     ? (game.impostors.size > 1 ? "Ganan los impostores" : "Gana el impostor")
-    : "Ganan los civiles";
+    : "Ganan los jugadores";
   $("end-detail").textContent = detail;
   $("end-role").textContent = game.impostors.size > 1 ? "Los impostores eran" : "El impostor era";
   $("end-word").textContent = game.word;

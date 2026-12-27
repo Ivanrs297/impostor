@@ -516,7 +516,7 @@ const phases = {
     const r = g.result;
     const many = r.impostors.length > 1;
     return [
-      h("h2", { className: "poster" }, r.winner === "civilians" ? "Ganan los civiles" : many ? "Ganan los impostores" : "Gana el impostor"),
+      h("h2", { className: "poster" }, r.winner === "civilians" ? "Ganan los jugadores" : many ? "Ganan los impostores" : "Gana el impostor"),
       h("p", { className: "lead" }, r.detail),
       h("div", { className: "note answer" },
         h("span", {}, "La palabra era"), h("strong", {}, r.word),

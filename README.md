@@ -16,7 +16,7 @@ Se juega de dos formas:
 5. Debatan (hay un temporizador opcional) y voten en secreto.
 6. Si atrapan al impostor, tiene una última oportunidad: si adivina la palabra, gana igual.
 
-**Puntos:** cada civil gana 1 punto si atrapan al impostor; el impostor gana 2 si escapa o adivina la palabra.
+**Puntos:** si atrapan al impostor, los demás jugadores ganan 1 punto cada uno; el impostor gana 2 si escapa o adivina la palabra.
 
 ## Estructura
 
