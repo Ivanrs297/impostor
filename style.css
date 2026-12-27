@@ -1,0 +1,140 @@
+:root {
+  --bg: #14121f;
+  --bg-2: #1e1b2e;
+  --card: #262238;
+  --text: #f2eff9;
+  --muted: #a49fbd;
+  --accent: #ff4d6d;
+  --accent-2: #7c5cff;
+  --good: #3ddc97;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at top, var(--bg-2), var(--bg) 70%) fixed;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app { max-width: 480px; margin: 0 auto; padding: 24px 18px 48px; }
+
+.screen { display: none; flex-direction: column; gap: 14px; animation: fade .25s ease; }
+.screen.active { display: flex; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+h1 { font-size: 2.2rem; margin: 8px 0 0; text-align: center; }
+h2 { font-size: 1.3rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; color: var(--muted); }
+.subtitle { color: var(--muted); text-align: center; margin: 0 0 8px; }
+.hint { color: var(--muted); font-size: .9rem; margin: 0; text-align: center; }
+.step-label { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: var(--accent); margin: 0; text-align: center; }
+.screen > h2 { text-align: center; }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; }
+
+.row { display: flex; gap: 8px; }
+.row.center { justify-content: center; flex-wrap: wrap; }
+
+input[type="text"] {
+  flex: 1;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #3a3452;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+}
+input[type="text"]:focus { outline: 2px solid var(--accent-2); border-color: transparent; }
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  background: var(--accent-2);
+  cursor: pointer;
+  transition: transform .1s, opacity .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.big { padding: 18px; font-size: 1.15rem; background: var(--accent); }
+.btn.small { padding: 8px 14px; font-size: .9rem; }
+.btn.ghost { background: transparent; border: 1px solid #3a3452; color: var(--text); }
+
+.player-list { list-style: none; padding: 0; margin: 12px 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.player-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg); border-radius: 10px; padding: 8px 12px;
+}
+.player-list button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+
+.field { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.field.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper strong { min-width: 20px; text-align: center; font-size: 1.1rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 8px 12px; border-radius: 999px; border: 1px solid #3a3452;
+  background: transparent; color: var(--muted); font-size: .9rem; cursor: pointer;
+}
+.chip.on { background: var(--accent-2); border-color: var(--accent-2); color: white; }
+
+/* Reparto */
+.reveal-card {
+  position: relative; height: 300px; perspective: 1000px; cursor: pointer; margin: 8px 0;
+}
+.reveal-front, .reveal-back {
+  position: absolute; inset: 0; border-radius: 24px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center;
+  backface-visibility: hidden; transition: transform .5s;
+}
+.reveal-front { background: linear-gradient(135deg, var(--accent-2), #4a2fd1); }
+.reveal-back { background: var(--card); transform: rotateY(180deg); border: 2px solid var(--accent-2); }
+.reveal-card.flipped .reveal-front { transform: rotateY(-180deg); }
+.reveal-card.flipped .reveal-back { transform: rotateY(0); }
+.reveal-card.impostor .reveal-back { border-color: var(--accent); }
+.reveal-front .hint { color: rgba(255,255,255,.8); }
+.big-name { font-size: 2rem; font-weight: 800; }
+.role { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.word { font-size: 2.2rem; font-weight: 800; }
+.reveal-card.impostor .word { color: var(--accent); }
+
+/* Pistas */
+.turn-name { font-size: 2.6rem; font-weight: 800; text-align: center; color: var(--accent); }
+.prompt { text-align: center; font-size: 1.1rem; background: var(--card); border-radius: var(--radius); padding: 14px; margin: 0; }
+.turn-order { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 0; list-style: none; margin: 8px 0 0; }
+.turn-order li { padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--muted); font-size: .85rem; }
+.turn-order li.done { opacity: .4; text-decoration: line-through; }
+.turn-order li.current { background: var(--accent); color: white; }
+
+/* Debate */
+.timer { font-size: 4rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--accent); }
+
+/* Votación */
+.vote-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vote-options .btn { background: var(--card); padding: 18px 10px; }
+
+.tally-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.tally-list li { display: flex; justify-content: space-between; background: var(--bg); padding: 10px 14px; border-radius: 10px; }
+.tally-list li.top { outline: 2px solid var(--accent); }
+.card .tally-list li { background: var(--bg-2); }
+#tally-actions { display: flex; flex-direction: column; gap: 10px; }
+
+.end-emoji { font-size: 5rem; text-align: center; }
+
+dialog {
+  background: var(--card); color: var(--text); border: 0; border-radius: var(--radius);
+  max-width: 440px; width: calc(100% - 32px); padding: 20px;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog li { margin-bottom: 8px; line-height: 1.4; }
