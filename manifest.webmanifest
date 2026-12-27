@@ -1,0 +1,23 @@
+{
+  "name": "El Impostor",
+  "short_name": "El Impostor",
+  "description": "Juego de fiesta gratis en español, para 3 a 20 personas. Todos reciben la misma palabra, menos el impostor. Crea una sala, comparte el QR y descubran quién finge.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6f1fc",
+  "theme_color": "#e6f1fc",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

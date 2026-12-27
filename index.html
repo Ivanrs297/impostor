@@ -4,10 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#e6f1fc" />
-  <meta name="description" content="Juego de palabras para 3 o más personas, cada quien desde su celular o con uno solo. Todos tienen la misma palabra, menos el impostor." />
-  <title>El Impostor</title>
+  <title>El Impostor: juego de palabras gratis para jugar con amigos</title>
+  <meta name="description" content="Juego de fiesta gratis en español, para 3 a 20 personas. Todos reciben la misma palabra, menos el impostor. Crea una sala, comparte el QR y descubran quién finge." />
+  <link rel="canonical" href="https://finge.pages.dev/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icono-48.png" type="image/png" sizes="48x48" />
+  <link rel="apple-touch-icon" href="icono-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="El Impostor" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:url" content="https://finge.pages.dev/" />
+  <meta property="og:title" content="El Impostor: ¿quién está fingiendo?" />
+  <meta property="og:description" content="Todos reciben la misma palabra, menos uno. Entra y juega gratis desde tu celular." />
+  <meta property="og:image" content="https://finge.pages.dev/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Un gato, un panda, un zorro y una rana con notas: tres dicen Pizza y la del zorro tiene un signo de pregunta" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["WebApplication", "Game"], "name": "El Impostor", "url": "https://finge.pages.dev/", "image": "https://finge.pages.dev/og.png", "description": "Juego de fiesta gratis en español, para 3 a 20 personas. Todos reciben la misma palabra, menos el impostor. Crea una sala, comparte el QR y descubran quién finge.", "inLanguage": "es", "applicationCategory": "GameApplication", "operatingSystem": "Cualquiera, desde el navegador", "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 20}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
   <link rel="preload" href="fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <main id="app">
@@ -41,6 +59,7 @@
           <button id="btn-rules" class="btn link">Cómo se juega</button>
         </div>
       </div>
+      <footer class="credit">by IRA 2026</footer>
     </section>
 
     <!-- SALA: NOMBRE -->
@@ -125,7 +144,7 @@
 
     <!-- PISTAS -->
     <section id="screen-clues" class="screen stage">
-      <p class="status" id="clue-round-label"></p>
+      <div class="bar" id="clue-bar"><p class="status" id="clue-round-label"></p></div>
       <div class="turn"><div id="clue-mascot"></div><h2 class="poster" id="clue-player"></h2></div>
       <p class="note prompt" id="clue-prompt"></p>
       <p class="hint">Responde en voz alta, sin decir la palabra.</p>
@@ -218,10 +237,11 @@
     </dialog>
   </main>
 
-  <script src="words.js?v=7"></script>
-  <script src="mascots.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="vendor/qrcode.js?v=7"></script>
-  <script src="online.js?v=7"></script>
+  <script src="words.js?v=8"></script>
+  <script src="mascots.js?v=8"></script>
+  <script src="sounds.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="vendor/qrcode.js?v=8"></script>
+  <script src="online.js?v=8"></script>
 </body>
 </html>

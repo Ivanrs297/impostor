@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://finge.pages.dev/sitemap.xml

@@ -4,5 +4,6 @@ set -e
 cd "$(dirname "$0")"
 rm -rf .wrangler/pagina
 mkdir -p .wrangler/pagina
-(cd .. && cp -R index.html style.css app.js words.js mascots.js online.js fonts vendor server/.wrangler/pagina/)
+(cd .. && cp -R index.html style.css app.js words.js mascots.js sounds.js online.js fonts vendor \
+  favicon.svg icono-*.png og.png manifest.webmanifest robots.txt sitemap.xml server/.wrangler/pagina/)
 npx wrangler pages deploy .wrangler/pagina --project-name finge --branch main --commit-dirty=true

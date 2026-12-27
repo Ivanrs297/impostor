@@ -66,4 +66,6 @@ npm run deploy   # servidor de salas
 npm run pagina   # página en finge.pages.dev
 ```
 
+La imagen para compartir y los íconos se regeneran con `sh arte/generar.sh`.
+
 Las mascotas están en `mascots.js`. Debe haber al menos una por jugador.

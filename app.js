@@ -78,6 +78,10 @@ function openPicker(title, players, mine, onpick) {
   if (!$("mascot-dialog").open) $("mascot-dialog").showModal();
 }
 function renderPicker(players, mine) {
+  // Redibujar solo si algo cambió: así no se corta el desplazamiento con el dedo.
+  const key = JSON.stringify([mine, players.map((p) => [p.name, p.mascot])]);
+  if (key === picker.key) return;
+  picker.key = key;
   const focused = document.activeElement?.id;
   $("mascot-grid").replaceChildren(...MASCOTS.map((m) => {
     const owner = m.id === mine ? null : players.find((p) => p.mascot === m.id);
@@ -87,7 +91,7 @@ function renderPicker(players, mine) {
       onclick: () => picker.onpick(m.id),
     }, [mascot(m.id, m.id === mine ? "live" : "")]);
   }));
-  if (focused?.startsWith("mascot-")) $(focused)?.focus();
+  if (focused?.startsWith("mascot-")) $(focused)?.focus({ preventScroll: true });
 }
 $("btn-close-mascot").onclick = () => $("mascot-dialog").close();
 
@@ -279,7 +283,9 @@ function showClue() {
     ol.append(el("li", { className: cls, textContent: state.players[p].name }));
   });
   show("clues");
+  playSound("question");
 }
+$("clue-bar").append(soundButton("clue-sound"));
 
 $("btn-clue-next").onclick = () => {
   game.clueIdx++;

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Imagen para compartir (og.png). Se captura a 1200 x 630 con arte/generar.sh -->
+<html lang="es"><meta charset="UTF-8"><link rel="stylesheet" href="../style.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; top: 135px; }
+  h1 { position: absolute; left: 64px; top: 44px; font: 800 178px/.95 var(--display); letter-spacing: -.045em; white-space: nowrap; }
+  .row { position: absolute; left: 70px; top: 250px; display: flex; gap: 26px; }
+  .one { width: 176px; display: grid; justify-items: center; }
+  .one .mascot { width: 150px; height: 150px; margin-bottom: -12px; position: relative; z-index: 1; }
+  .one .note { width: 176px; height: 158px; display: grid; place-items: center; font: 700 44px/1 var(--display); }
+  .one:nth-child(1) .note { transform: rotate(-3deg); } .one:nth-child(2) .note { transform: rotate(2deg); }
+  .one:nth-child(3) .note { background: var(--orange); transform: rotate(-2deg); font-size: 96px; } .one:nth-child(4) .note { transform: rotate(3deg); }
+  aside { position: absolute; left: 896px; top: 296px; width: 270px; }
+  aside p { font: 700 46px/1.08 var(--display); letter-spacing: -.02em; }
+  aside b { display: block; margin-top: 30px; font: 600 27px/1.2 var(--text); color: var(--action); }
+</style>
+<h1>El impostor</h1><div class="row"></div>
+<aside><p>¿Quién está fingiendo?</p><b>finge.pages.dev</b></aside>
+<script src="../mascots.js"></script>
+<script>
+  for (const [id, word] of [["gato", "Pizza"], ["panda", "Pizza"], ["zorro", "?"], ["rana", "Pizza"]]) {
+    const one = document.createElement("div"), note = document.createElement("div");
+    one.className = "one"; note.className = "note"; note.textContent = word;
+    one.append(mascot(id), note); document.querySelector(".row").append(one);
+  }
+</script></html>

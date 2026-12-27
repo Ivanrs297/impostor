@@ -256,12 +256,16 @@ function renderRoom() {
   section.replaceChildren(
     h("div", { className: "bar" },
       h("span", { className: "status" }, `Sala ${v.code}`),
-      button("room-leave", "Salir", "link", leaveRoom)),
+      h("div", { className: "bar-end" }, soundButton("room-sound"), button("room-leave", "Salir", "link", leaveRoom))),
     ...notices(),
     ...phases[v.phase](v, v.game).flat().filter(Boolean));
 
   if ($("room-guess") && draft) $("room-guess").value = draft;
-  if (advanced) return show("room");
+  if (advanced) {
+    show("room");
+    if (v.phase === "clues") playSound(v.game.order[v.game.idx] === me() ? "yourTurn" : "question");
+    return;
+  }
   if (!keep) return;
   const again = $(keep.id);
   again?.focus({ preventScroll: true });
