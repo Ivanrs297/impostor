@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#e6f1fc" />
-  <meta name="description" content="Juego de palabras para 3 o más personas en un solo celular. Todos tienen la misma palabra, menos el impostor." />
+  <meta name="description" content="Juego de palabras para 3 o más personas, cada quien desde su celular o con uno solo. Todos tienen la misma palabra, menos el impostor." />
   <title>El Impostor</title>
   <link rel="preload" href="fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <main id="app">
-    <!-- CONFIGURACIÓN -->
-    <section id="screen-setup" class="screen active">
+    <!-- INICIO -->
+    <section id="screen-home" class="screen active">
       <header class="intro">
         <h1>El impostor</h1>
         <div class="notes" role="img" aria-label="Cuatro notas: tres dicen Pizza y una está en blanco">
@@ -22,9 +22,46 @@
           <span class="note">Pizza</span>
         </div>
         <p class="lead">Todos reciben la misma palabra, menos uno. Descubran quién está fingiendo.</p>
-        <button id="btn-rules" class="btn link">Cómo se juega</button>
       </header>
+      <div class="start">
+        <div class="group">
+          <button id="btn-create" class="btn primary">Crear partida</button>
+          <p class="hint">Los demás entran con un QR, cada quien desde su celular.</p>
+        </div>
+        <form id="code-form" class="group">
+          <label for="code-input"><b>¿Ya tienes un código?</b></label>
+          <div class="add">
+            <input id="code-input" type="text" placeholder="Código" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" />
+            <button type="submit" class="btn quiet">Entrar</button>
+          </div>
+          <p class="hint" id="code-error" role="alert"></p>
+        </form>
+        <div class="links">
+          <button id="btn-single" class="btn link">Jugar con un solo celular</button>
+          <button id="btn-rules" class="btn link">Cómo se juega</button>
+        </div>
+      </div>
+    </section>
 
+    <!-- SALA: NOMBRE -->
+    <section id="screen-join" class="screen stage">
+      <p class="status" id="join-room"></p>
+      <h2 class="poster">¿Cómo te llamas?</h2>
+      <form id="join-form" class="group">
+        <input id="join-name" type="text" aria-label="Tu nombre" aria-describedby="join-error" placeholder="Tu nombre" maxlength="20" autocomplete="given-name" enterkeyhint="go" />
+        <p class="hint" id="join-error" role="alert"></p>
+        <button id="btn-join" type="submit" class="btn primary"></button>
+      </form>
+      <div class="actions"><button id="btn-join-back" class="btn link">Volver al inicio</button></div>
+    </section>
+
+    <!-- SALA: PARTIDA (la dibuja online.js) -->
+    <section id="screen-room" class="screen stage"></section>
+
+    <!-- UN SOLO CELULAR: CONFIGURACIÓN -->
+    <section id="screen-setup" class="screen stage">
+      <div class="bar"><span class="status">Un solo celular</span><button id="btn-home" class="btn link">Volver al inicio</button></div>
+      <h2 class="poster">¿Quiénes juegan?</h2>
       <div class="setup">
         <div class="group">
           <h2>Jugadores</h2>
@@ -155,11 +192,17 @@
       </div>
     </section>
 
+    <dialog id="note-dialog" class="note" aria-label="Tu nota">
+      <div id="note-content"></div>
+      <button class="btn primary" id="btn-close-note">Ocultar</button>
+    </dialog>
+    <p id="toast" role="alert" hidden></p>
+
     <!-- REGLAS -->
     <dialog id="rules-dialog" aria-labelledby="rules-title">
       <h2 id="rules-title">Cómo se juega</h2>
       <ol>
-        <li>Pasen el celular. Cada quien ve su nota en secreto; la del impostor no tiene palabra.</li>
+        <li>Cada quien ve su nota en secreto. La del impostor no tiene palabra.</li>
         <li>Por turnos, respondan la pregunta pensando en la palabra. Si eres muy obvio, el impostor la adivina. Si eres muy vago, sospecharán de ti.</li>
         <li>El impostor escucha, finge y miente.</li>
         <li>Debatan y voten en secreto.</li>
@@ -170,7 +213,9 @@
     </dialog>
   </main>
 
-  <script src="words.js"></script>
-  <script src="app.js"></script>
+  <script src="words.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="vendor/qrcode.js?v=3"></script>
+  <script src="online.js?v=3"></script>
 </body>
 </html>

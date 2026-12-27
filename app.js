@@ -1,20 +1,5 @@
 // ===== El Impostor — juego de pasar el celular =====
 
-const PROMPTS = [
-  "Di una palabra relacionada.",
-  "¿Dónde lo encontrarías?",
-  "¿Qué sientes al pensar en ello?",
-  "¿De qué color lo asocias?",
-  "¿Quién lo usaría o lo haría?",
-  "¿En qué momento del día aparece?",
-  "¿Qué sonido te recuerda?",
-  "Descríbelo con un adjetivo.",
-  "¿Con qué otra cosa lo combinarías?",
-  "¿Es caro o barato? ¿Por qué?",
-  "Di algo que NO es, pero se parece.",
-  "¿Qué recuerdo te trae?",
-];
-
 const STORAGE_KEY = "impostor:v1";
 
 const state = {
@@ -159,6 +144,8 @@ $("opt-hint").onchange = (e) => { state.showHint = e.target.checked; save(); };
 $("btn-rules").onclick = () => $("rules-dialog").showModal();
 $("btn-close-rules").onclick = () => $("rules-dialog").close();
 $("btn-start").onclick = startGame;
+$("btn-single").onclick = () => { renderSetup(); show("setup"); };
+$("btn-home").onclick = () => show("home");
 
 // ---------- partida ----------
 function startGame() {

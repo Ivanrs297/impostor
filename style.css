@@ -84,8 +84,12 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 /* La nota: el único objeto amarillo grande de cada pantalla */
 .note { background: var(--note); color: var(--ink); border-radius: 2px; }
 
-/* Configuración */
-#screen-setup.active { display: grid; gap: 40px; padding: 28px var(--edge) 0; }
+/* Inicio */
+#screen-home.active { display: grid; gap: 36px; align-content: start; padding: 28px var(--edge) 32px; }
+.start { display: grid; gap: 32px; align-content: start; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+#code-input { text-transform: uppercase; }
+#code-input::placeholder { text-transform: none; }
 .intro { display: grid; justify-items: start; gap: 20px; }
 .intro h1 {
   font-size: clamp(3.75rem, 20vw, 6.5rem);
@@ -107,7 +111,10 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .notes .note:nth-child(3) { background: var(--orange); transform: rotate(-1deg) translateY(6px); }
 .notes .note:nth-child(4) { transform: rotate(3deg); }
 
+/* Configuración */
 .setup { display: grid; gap: 40px; }
+#screen-setup.active { padding-bottom: 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-block: -10px; }
 .group { display: grid; gap: 14px; align-content: start; }
 .add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .player-list { display: grid; }
@@ -191,6 +198,18 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .answer { display: grid; gap: 10px; padding: 22px 24px; container-type: inline-size; }
 .answer strong { font-size: clamp(2rem, 11cqi, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 
+/* Salas */
+.qr { display: grid; justify-items: center; gap: 12px; padding: 20px; border-radius: 8px; background: var(--white); }
+.qr svg { display: block; width: min(100%, 260px); height: auto; }
+.code { font: 800 3rem/1 var(--display); letter-spacing: .06em; }
+.player-list .tag { font-size: 1rem; font-weight: 400; color: var(--ink-soft); }
+.away { opacity: .6; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; border-left: 4px solid var(--orange); background: var(--white); }
+#note-dialog { padding: 24px; border-radius: 2px; background: var(--note); }
+#note-content { display: grid; gap: 28px; container-type: inline-size; font-size: 1.1875rem; }
+#note-content strong { font-size: 12.5cqi; font-weight: 800; line-height: .98; letter-spacing: -.03em; overflow-wrap: anywhere; }
+#toast { position: fixed; z-index: 5; inset: auto 16px max(16px, env(safe-area-inset-bottom)); max-width: 480px; margin-inline: auto; padding: 14px 18px; border-radius: 8px; background: var(--ink); color: var(--white); }
+
 /* Reglas */
 dialog { width: calc(100% - 32px); max-width: 520px; padding: 24px; border: 0; border-radius: 8px; background: var(--white); color: var(--ink); }
 dialog::backdrop { background: rgb(13 41 71 / .6); }
@@ -199,16 +218,17 @@ dialog .btn { margin-top: 22px; }
 dialog :focus-visible { outline-color: var(--ink); }
 
 @media (min-width: 860px) {
-  #screen-setup.active {
-    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+  #screen-home.active {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr);
+    min-height: 100svh;
+    align-content: center;
+    align-items: center;
     column-gap: clamp(48px, 8vw, 128px);
     max-width: 1240px;
     margin-inline: auto;
-    padding-top: 56px;
   }
-  .intro { position: sticky; top: 56px; align-self: start; grid-row: 1 / 3; gap: 28px; }
+  .intro { gap: 28px; }
   .intro h1 { font-size: clamp(4.5rem, 9.2vw, 7.75rem); }
-  .dock { margin-inline: 0; padding-inline: 0; }
   .stage.active { padding-top: 56px; }
 }
 

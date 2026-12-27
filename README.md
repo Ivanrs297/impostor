@@ -1,11 +1,16 @@
-# 🕵️ El Impostor
+# El Impostor
 
-Juego de fiesta para 3 o más personas en un solo celular que se van pasando.
+Juego de fiesta para 3 o más personas: https://ivanrs297.github.io/impostor/
+
+Se juega de dos formas:
+
+- **Con salas:** el organizador crea una partida y los demás entran escaneando un QR, cada quien desde su celular.
+- **Con un solo celular** que se van pasando.
 
 ## Cómo se juega
 
-1. Agrega a los jugadores y elige las categorías.
-2. Pásense el celular: cada quien ve su palabra en secreto. El impostor **no tiene palabra** (puede ver la categoría si la opción está activada).
+1. Reúne a los jugadores y elige las categorías.
+2. Cada quien ve su palabra en secreto. El impostor **no tiene palabra** (puede ver la categoría si la opción está activada).
 3. Por turnos, cada jugador dice algo relacionado con la palabra secreta. La app propone una pregunta guía en cada turno.
 4. El impostor escucha, finge y miente para no ser descubierto.
 5. Debatan (hay un temporizador opcional) y voten en secreto.
@@ -13,16 +18,31 @@ Juego de fiesta para 3 o más personas en un solo celular que se van pasando.
 
 **Puntos:** cada civil gana 1 punto si atrapan al impostor; el impostor gana 2 si escapa o adivina la palabra.
 
-## Ejecutar
+## Estructura
 
-No necesita instalar nada: abre `index.html` en el navegador o sírvelo con:
+- `index.html`, `style.css`, `app.js`: la página y el modo de un solo celular.
+- `online.js`: las salas, del lado del celular.
+- `words.js`: palabras y preguntas. Las usan la página y el servidor.
+- `server/`: el servidor de salas (Cloudflare Workers y Durable Objects).
+
+## Probar en local
+
+```bash
+cd server && npm install && npm run dev
+```
+
+En otra terminal, desde la raíz del proyecto:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-y entra a http://localhost:8000.
+Entra a http://localhost:8000. Las pruebas corren con `npm test` y, con el servidor abierto, `node test/red.mjs`.
 
-## Personalizar palabras
+## Publicar
 
-Edita `words.js` para agregar categorías o palabras.
+La página se publica sola al subir cambios a `main`. El servidor se publica aparte, también después de cambiar `words.js`:
+
+```bash
+cd server && npm run deploy
+```
