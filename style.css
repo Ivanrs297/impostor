@@ -198,6 +198,35 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .answer { display: grid; gap: 10px; padding: 22px 24px; container-type: inline-size; }
 .answer strong { font-size: clamp(2rem, 11cqi, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 
+/* Mascotas */
+.mascot { display: inline-block; flex: none; width: 40px; height: 40px; vertical-align: middle; }
+.mascot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.turn { display: grid; gap: 8px; }
+.turn .mascot { width: clamp(112px, 34vw, 168px); height: clamp(112px, 34vw, 168px); }
+.my-pet { display: flex; align-items: center; gap: 16px; }
+.my-pet .mascot { width: 88px; height: 88px; }
+.player-list li { gap: 12px; }
+.player-list li > span:not(.mascot) { flex: 1; }
+.player-list .pet { width: 48px; height: 48px; margin: 0; padding: 4px; }
+.vote-options .candidate { display: flex; align-items: center; gap: 12px; }
+.scores .mascot { width: 32px; height: 32px; margin-right: 10px; }
+.mascot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+.mascot-grid button { aspect-ratio: 1; padding: 6px; border: 3px solid transparent; border-radius: 8px; background: var(--ground); }
+.mascot-grid button[aria-pressed="true"] { border-color: var(--orange); }
+.mascot-grid button:disabled { opacity: .28; cursor: not-allowed; }
+.mascot-grid .mascot { display: block; width: 100%; height: 100%; }
+.live svg { animation: pet-hop 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+.live .m-eyes { animation: pet-blink 3.6s infinite; }
+.live .m-ears { animation: pet-ears 1.8s ease-in-out infinite; transform-origin: 50px 55px; }
+@keyframes pet-hop {
+  0%, 100% { transform: scale(1.05, .95); }
+  35% { transform: translateY(-9%) rotate(-4deg) scale(.98, 1.03); }
+  55% { transform: scale(1.03, .97); }
+  80% { transform: translateY(-6%) rotate(4deg) scale(.99, 1.02); }
+}
+@keyframes pet-blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
+@keyframes pet-ears { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(3deg); } 80% { transform: rotate(-3deg); } }
+
 /* Salas */
 .qr { display: grid; justify-items: center; gap: 12px; padding: 20px; border-radius: 8px; background: var(--white); }
 .qr svg { display: block; width: min(100%, 260px); height: auto; }
@@ -236,4 +265,5 @@ dialog :focus-visible { outline-color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .secret-cover.lifted { transition: none; }
+  .live svg, .live .m-eyes, .live .m-ears { animation: none; }
 }

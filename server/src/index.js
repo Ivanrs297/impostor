@@ -10,8 +10,10 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/;
 const newCode = () =>
   [...crypto.getRandomValues(new Uint8Array(5))].map((b) => ALPHABET[b % ALPHABET.length]).join("");
 
+const SITES = ["https://finge.pages.dev", "https://ivanrs297.github.io"];
+
 function allowedOrigin(origin, url) {
-  if (origin === "https://ivanrs297.github.io") return true;
+  if (SITES.includes(origin)) return true;
   // Las páginas locales solo pueden usar el servidor local.
   return LOCAL.test(url.hostname) && !!origin && URL.canParse(origin) && LOCAL.test(new URL(origin).hostname);
 }
@@ -167,7 +169,7 @@ export class Sala extends DurableObject {
         s.ws.close(4001, "Se abrió en otra pestaña");
       }
     } else if (msg.t === "join") {
-      player = join(this.room, msg.name, msg.hostToken);
+      player = join(this.room, msg.name, msg.hostToken, msg.mascot);
     } else return false;
     ws.serializeAttachment({ id: player.id });
     ws.send(JSON.stringify({ t: "welcome", token: player.token }));

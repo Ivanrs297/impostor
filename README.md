@@ -56,3 +56,14 @@ cd server && npx wrangler dev --port 8788 --var ACELERAR:200
 ```
 
 Y en otra terminal, dentro de `server/`: `node test/caduca.mjs`.
+
+## Publicar
+
+El juego está en https://finge.pages.dev y también en https://ivanrs297.github.io/impostor/ (GitHub Pages, se actualiza con cada push a `main`). Dentro de `server/`:
+
+```bash
+npm run deploy   # servidor de salas
+npm run pagina   # página en finge.pages.dev
+```
+
+Las mascotas están en `mascots.js`. Debe haber al menos una por jugador.

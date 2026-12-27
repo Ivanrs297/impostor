@@ -55,6 +55,7 @@ function load() {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!data) return;
     state.players = data.players || [];
+    state.players.forEach((p) => { p.mascot ??= freeMascot(state.players); });
     state.impostors = data.impostors || 1;
     state.rounds = data.rounds || 2;
     state.showHint = data.showHint ?? true;
@@ -65,6 +66,31 @@ function load() {
 
 const maxImpostors = () => Math.max(1, Math.floor((state.players.length - 1) / 2));
 
+// ---------- mascotas ----------
+const freeMascot = (players) => pick(MASCOTS.filter((m) => !players.some((p) => p.mascot === m.id)))?.id;
+
+// players: todos; mine: la mascota actual. onpick recibe el id elegido.
+let picker = null;
+function openPicker(title, players, mine, onpick) {
+  picker = { onpick };
+  $("mascot-title").textContent = title;
+  renderPicker(players, mine);
+  if (!$("mascot-dialog").open) $("mascot-dialog").showModal();
+}
+function renderPicker(players, mine) {
+  const focused = document.activeElement?.id;
+  $("mascot-grid").replaceChildren(...MASCOTS.map((m) => {
+    const owner = m.id === mine ? null : players.find((p) => p.mascot === m.id);
+    return el("button", {
+      id: `mascot-${m.id}`, type: "button", disabled: !!owner, ariaPressed: String(m.id === mine),
+      ariaLabel: owner ? `${m.name}, la tiene ${owner.name}` : m.name, title: owner ? `La tiene ${owner.name}` : m.name,
+      onclick: () => picker.onpick(m.id),
+    }, [mascot(m.id, m.id === mine ? "live" : "")]);
+  }));
+  if (focused?.startsWith("mascot-")) $(focused)?.focus();
+}
+$("btn-close-mascot").onclick = () => $("mascot-dialog").close();
+
 // ---------- configuración ----------
 function renderSetup() {
   const list = $("player-list");
@@ -72,7 +98,12 @@ function renderSetup() {
   state.players.forEach((p, i) => {
     const del = el("button", { type: "button", textContent: "×", ariaLabel: `Quitar a ${p.name}` });
     del.onclick = () => { state.players.splice(i, 1); clampImpostors(); save(); renderSetup(); };
-    list.append(el("li", {}, [el("span", { textContent: p.name }), del]));
+    const pet = el("button", { type: "button", className: "pet", ariaLabel: `Cambiar la mascota de ${p.name}` }, [mascot(p.mascot)]);
+    pet.onclick = () => openPicker(`Mascota de ${p.name}`, state.players, p.mascot, (id) => {
+      p.mascot = id;
+      save(); renderSetup(); renderPicker(state.players, id);
+    });
+    list.append(el("li", {}, [pet, el("span", { textContent: p.name }), del]));
   });
 
   const n = state.players.length;
@@ -121,7 +152,11 @@ $("add-player-form").onsubmit = (e) => {
     input.select();
     return;
   }
-  state.players.push({ name, score: 0 });
+  if (state.players.length >= MASCOTS.length) {
+    $("player-hint").textContent = `Máximo ${MASCOTS.length} jugadores.`;
+    return;
+  }
+  state.players.push({ name, score: 0, mascot: freeMascot(state.players) });
   input.value = "";
   input.focus();
   save(); renderSetup();
@@ -229,6 +264,7 @@ function showClue() {
   const idx = game.clueOrder[game.clueIdx];
   $("clue-round-label").textContent = `Ronda ${game.round} de ${game.maxRounds}`;
   $("clue-player").textContent = state.players[idx].name;
+  $("clue-mascot").replaceChildren(mascot(state.players[idx].mascot, "live"));
   $("clue-prompt").textContent = pick(PROMPTS);
 
   const isLastTurn = game.clueIdx === game.clueOrder.length - 1;
@@ -311,7 +347,7 @@ function showVoter() {
   game.candidates
     .filter((c) => c !== voter)
     .forEach((c) => {
-      const b = el("button", { className: "btn candidate", textContent: state.players[c].name });
+      const b = el("button", { className: "btn candidate" }, [mascot(state.players[c].mascot), state.players[c].name]);
       b.onclick = () => castVote(c);
       box.append(b);
     });

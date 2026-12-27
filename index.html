@@ -7,7 +7,7 @@
   <meta name="description" content="Juego de palabras para 3 o más personas, cada quien desde su celular o con uno solo. Todos tienen la misma palabra, menos el impostor." />
   <title>El Impostor</title>
   <link rel="preload" href="fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <main id="app">
@@ -126,7 +126,7 @@
     <!-- PISTAS -->
     <section id="screen-clues" class="screen stage">
       <p class="status" id="clue-round-label"></p>
-      <h2 class="poster" id="clue-player"></h2>
+      <div class="turn"><div id="clue-mascot"></div><h2 class="poster" id="clue-player"></h2></div>
       <p class="note prompt" id="clue-prompt"></p>
       <p class="hint">Responde en voz alta, sin decir la palabra.</p>
       <ol id="turn-order" class="turn-order" aria-label="Orden de turnos"></ol>
@@ -196,6 +196,11 @@
       <div id="note-content"></div>
       <button class="btn primary" id="btn-close-note">Ocultar</button>
     </dialog>
+    <dialog id="mascot-dialog" aria-labelledby="mascot-title">
+      <h2 id="mascot-title">Elige tu mascota</h2>
+      <div id="mascot-grid" class="mascot-grid"></div>
+      <button class="btn primary" id="btn-close-mascot">Listo</button>
+    </dialog>
     <p id="toast" role="alert" hidden></p>
 
     <!-- REGLAS -->
@@ -213,9 +218,10 @@
     </dialog>
   </main>
 
-  <script src="words.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script src="vendor/qrcode.js?v=6"></script>
-  <script src="online.js?v=6"></script>
+  <script src="words.js?v=7"></script>
+  <script src="mascots.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script src="vendor/qrcode.js?v=7"></script>
+  <script src="online.js?v=7"></script>
 </body>
 </html>

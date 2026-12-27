@@ -138,6 +138,7 @@ function exit(message) {
   clearTimeout(room.retryId);
   closeSocket();
   if ($("note-dialog").open) $("note-dialog").close();
+  if ($("mascot-dialog").open) $("mascot-dialog").close();
   Object.assign(room, { code: null, view: null, pending: null, joined: false, retry: 0, noteOpen: false, shownStep: null });
   room.wakeLock?.release().catch(() => {});
   room.wakeLock = null;
@@ -205,7 +206,7 @@ $("join-form").onsubmit = async (e) => {
   $("btn-join").disabled = true;
 
   if (room.code) {
-    room.pending = { t: "join", name };
+    room.pending = { t: "join", name, mascot: store.get("impostor:mascota") };
     if (room.ws?.readyState === WebSocket.OPEN) room.ws.send(JSON.stringify(room.pending));
     else if (!room.ws) connect();
     return;
@@ -216,7 +217,7 @@ $("join-form").onsubmit = async (e) => {
     if (!response.ok) return joinError(message);
     if (!$("screen-join").classList.contains("active")) return;
     room.code = code;
-    room.pending = { t: "join", name, hostToken };
+    room.pending = { t: "join", name, hostToken, mascot: store.get("impostor:mascota") };
     history.replaceState(null, "", `?sala=${code}`);
     connect();
   } catch {
@@ -229,6 +230,7 @@ const me = () => room.view.you;
 const isHost = () => room.view.host === room.view.you;
 const player = (id) => room.view.players.find((p) => p.id === id);
 const nameOf = (id) => player(id)?.name ?? "Jugador";
+const pet = (id, className) => mascot(player(id)?.mascot, className);
 const hostName = () => nameOf(room.view.host);
 const waiting = (what) => h("p", { className: "hint" }, `Espera a que ${hostName()} ${what}.`);
 
@@ -244,6 +246,10 @@ function renderRoom() {
     room.shownStep = v.step;
     if (v.phase === "reveal") room.noteOpen = false;
     if (["lobby", "guess", "end"].includes(v.phase) && $("note-dialog").open) $("note-dialog").close();
+  }
+  if ($("mascot-dialog").open) {
+    if (v.phase === "lobby") renderPicker(v.players, player(me())?.mascot);
+    else $("mascot-dialog").close();
   }
   const draft = $("room-guess")?.value;
 
@@ -333,7 +339,7 @@ const outsider = (g) => !g.member && h("p", { className: "notice" }, "Llegaste a
 
 const scoreboard = () => h("ul", { className: "scores" },
   [...room.view.players].sort((a, b) => b.score - a.score).map((p) => h("li", {},
-    h("span", {}, p.name), h("strong", {}, `${p.score} punto${p.score === 1 ? "" : "s"}`))));
+    h("span", {}, mascot(p.mascot), p.name), h("strong", {}, `${p.score} punto${p.score === 1 ? "" : "s"}`))));
 
 function stepper(id, label, value, max, onchange) {
   const step = (delta, sign, word) => h("button", {
@@ -362,6 +368,13 @@ function lobbyOptions(v) {
       }))));
 }
 
+function choosePet() {
+  openPicker("Elige tu mascota", room.view.players, player(me())?.mascot, (id) => {
+    store.set("impostor:mascota", id);
+    send("mascot", { id });
+  });
+}
+
 const phases = {
   lobby(v) {
     const n = v.players.length;
@@ -370,10 +383,12 @@ const phases = {
       h("h2", { className: "poster" }, isHost() ? "Escaneen para entrar" : "Ya estás dentro"),
       isHost() ? qrCard() : waiting("empiece la partida"),
       button("room-share", "Compartir el link", "quiet", shareLink),
+      h("div", { className: "my-pet" }, pet(me(), "live"),
+        button("room-pet", "Cambiar mi mascota", "quiet", choosePet)),
       h("div", { className: "group" },
         h("h3", {}, n === 1 ? "1 jugador" : `${n} jugadores`),
         h("ul", { className: "player-list" }, v.players.map((p) => h("li", { className: p.online ? "" : "away" },
-          h("span", {}, p.name, " ", h("span", { className: "tag" },
+          mascot(p.mascot), h("span", {}, p.name, " ", h("span", { className: "tag" },
             [p.id === v.host && "organiza", p.id === me() && "tú", !p.online && "sin conexión"].filter(Boolean).join(", "))),
           isHost() && p.id !== me() && h("button", {
             id: `kick-${p.id}`, type: "button", ariaLabel: `Quitar a ${p.name}`, onclick: () => send("kick", { id: p.id }),
@@ -419,7 +434,8 @@ const phases = {
     const nextText = !last ? "Siguiente jugador" : g.round < g.maxRounds ? "Siguiente ronda" : "Ir al debate";
     return [
       h("p", { className: "status" }, `Ronda ${g.round} de ${g.maxRounds}`),
-      h("h2", { className: "poster" }, current === me() ? "Te toca a ti" : nameOf(current)),
+      h("div", { className: "turn" }, pet(current, "live"),
+        h("h2", { className: "poster" }, current === me() ? "Te toca a ti" : nameOf(current))),
       h("p", { className: "note prompt" }, g.prompt),
       h("p", { className: "hint" }, current === me() ? "Responde en voz alta, sin decir la palabra." : "Escucha bien su respuesta."),
       h("ol", { className: "turn-order", ariaLabel: "Orden de turnos" }, g.order.map((id, i) =>
@@ -463,7 +479,7 @@ const phases = {
     return [
       h("h2", { className: "poster" }, "¿Quién es el impostor?"),
       h("div", { className: "vote-options" }, g.candidates.filter((id) => id !== me()).map((id) =>
-        button(`cast-${id}`, nameOf(id), "candidate", () => send("cast", { id })))),
+        h("button", { id: `cast-${id}`, type: "button", className: "btn candidate", onclick: () => send("cast", { id }) }, pet(id), nameOf(id)))),
       actions(noteButton(g)),
     ];
   },
@@ -473,7 +489,7 @@ const phases = {
     return [
       h("h2", { className: "poster" }, g.accused ? `Acusan a ${nameOf(g.accused)}` : "Hay empate"),
       h("ul", { className: "scores" }, g.tally.map(([id, n]) => h("li", { className: n === top ? "top" : "" },
-        h("span", {}, nameOf(id)), h("strong", {}, `${n} voto${n === 1 ? "" : "s"}`)))),
+        h("span", {}, pet(id), nameOf(id)), h("strong", {}, `${n} voto${n === 1 ? "" : "s"}`)))),
       actions(...(!isHost()
         ? [waiting(g.accused ? "revele su rol" : "decida cómo seguir")]
         : g.accused

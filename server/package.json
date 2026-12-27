@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "test": "node --test test/*.test.js",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "pagina": "sh pagina.sh"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

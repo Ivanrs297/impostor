@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CLAIM_MS, GameError, act, join, leave, newRoom, viewFor } from "../src/game.js";
+import { CLAIM_MS, GameError, MAX_PLAYERS, act, join, leave, newRoom, viewFor } from "../src/game.js";
 
 function room(n = 4) {
   const s = newRoom("TEST2", "secreto");
@@ -135,4 +135,21 @@ test("acciones raras no rompen la sala", () => {
   assert.equal(r.s.options.impostors, 1);
   assert.equal(r.s.options.rounds, 1);
   assert.equal(r.s.options.categories.length, 8);
+});
+
+test("mascotas: una distinta para cada quien", () => {
+  const r = room(3);
+  const zorro = join(r.s, "Zoe", undefined, "zorro");
+  const taken = r.s.players.some((p) => p !== zorro && p.mascot === "zorro");
+  assert.equal(zorro.mascot === "zorro", !taken);
+  while (r.s.players.length < MAX_PLAYERS) join(r.s, `M${r.s.players.length}`, undefined, "zorro");
+  assert.equal(new Set(r.s.players.map((p) => p.mascot)).size, MAX_PLAYERS);
+  const [a, b] = r.s.players;
+  assert.throws(() => r.go("mascot", { id: b.mascot }, a.id), GameError);
+  r.s.players.splice(1, 1);
+  r.go("mascot", { id: b.mascot }, a.id);
+  assert.equal(a.mascot, b.mascot);
+  r.go("mascot", { id: "dragon" }, a.id);
+  assert.equal(a.mascot, b.mascot);
+  assert.equal(viewFor(r.s, a.id, [], 0).players[0].mascot, a.mascot);
 });

@@ -1,7 +1,9 @@
 // Reglas de una sala. Sin red ni almacenamiento: recibe un estado y lo modifica.
 import "../../words.js";
+import "../../mascots.js";
 
 const { CATEGORIES, PROMPTS } = globalThis;
+const MASCOT_IDS = globalThis.MASCOTS.map((m) => m.id);
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
@@ -52,12 +54,17 @@ const playing = (s) => !!s.game && s.game.phase !== "end";
 const nameOf = (s, id) => s.players.find((p) => p.id === id)?.name ?? "Jugador";
 
 // ---------- entrar y salir ----------
-export function join(s, rawName, hostToken) {
+const freeMascots = (s) => MASCOT_IDS.filter((m) => !s.players.some((p) => p.mascot === m));
+
+export function join(s, rawName, hostToken, wanted) {
   const name = cleanText(rawName, 20);
   if (!name) fail("Escribe tu nombre.");
   if (s.players.length >= MAX_PLAYERS) fail(`La sala está llena (${MAX_PLAYERS} jugadores).`);
   if (s.players.some((p) => normalize(p.name) === normalize(name))) fail(`Ya hay alguien que se llama ${name}.`);
   const player = { id: crypto.randomUUID().slice(0, 8), token: crypto.randomUUID(), name, score: 0 };
+  // Si su mascota favorita está libre, la conserva; si no, le toca otra al azar.
+  const free = freeMascots(s);
+  player.mascot = free.includes(wanted) ? wanted : pick(free);
   s.players.push(player);
   if (s.hostToken && hostToken === s.hostToken) {
     s.hostId = player.id;
@@ -120,6 +127,13 @@ const handlers = {
       const valid = Object.keys(CATEGORIES).filter((c) => msg.categories.includes(c));
       if (valid.length) o.categories = valid;
     }
+  },
+
+  mascot(s, id, msg) {
+    if (playing(s) || !MASCOT_IDS.includes(msg.id)) return;
+    const owner = s.players.find((p) => p.mascot === msg.id);
+    if (owner && owner.id !== id) fail(`${owner.name} ya eligió esa mascota.`);
+    s.players.find((p) => p.id === id).mascot = msg.id;
   },
 
   kick(s, id, msg) {
@@ -305,7 +319,8 @@ function finish(s, winner, detail) {
     if (winner === "impostors" && isImpostor) p.score += 2;
     if (winner === "civilians" && !isImpostor) p.score += 1;
   }
-  g.result = { winner, detail, word: g.word, impostors: g.impostors.map((id) => nameOf(s, id)) };
+  g.result = { winner, detail, word: g.word, impostors: g.impostors.map((id) => nameOf(s, id)),
+    mascots: g.impostors.map((id) => s.players.find((p) => p.id === id)?.mascot) };
   enter(s, "end");
 }
 
@@ -320,7 +335,7 @@ export function viewFor(s, id, onlineIds, now) {
     you: id,
     host: s.hostId,
     claimAt: s.hostAwaySince === null ? null : s.hostAwaySince + CLAIM_MS,
-    players: s.players.map((p) => ({ id: p.id, name: p.name, score: p.score, online: onlineIds.includes(p.id) })),
+    players: s.players.map((p) => ({ id: p.id, name: p.name, mascot: p.mascot, score: p.score, online: onlineIds.includes(p.id) })),
     options: s.options,
     maxImpostors: maxImpostors(s.players.length),
     phase: g?.phase ?? "lobby",
