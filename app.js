@@ -47,8 +47,12 @@ const el = (tag, props = {}, children = []) => {
 
 function show(screen) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  $(`screen-${screen}`).classList.add("active");
+  const active = $(`screen-${screen}`);
+  active.classList.add("active");
   window.scrollTo(0, 0);
+  const heading = active.querySelector("h1, h2");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 function save() {
@@ -81,13 +85,13 @@ function renderSetup() {
   const list = $("player-list");
   list.innerHTML = "";
   state.players.forEach((p, i) => {
-    const del = el("button", { type: "button", textContent: "×", title: "Quitar" });
+    const del = el("button", { type: "button", textContent: "×", ariaLabel: `Quitar a ${p.name}` });
     del.onclick = () => { state.players.splice(i, 1); clampImpostors(); save(); renderSetup(); };
     list.append(el("li", {}, [el("span", { textContent: p.name }), del]));
   });
 
   const n = state.players.length;
-  $("player-hint").textContent = n < 3 ? `Mínimo 3 jugadores (faltan ${3 - n}).` : `${n} jugadores listos.`;
+  $("player-hint").textContent = n < 3 ? "Se necesitan al menos 3." : `${n} jugadores`;
   $("impostor-count").textContent = state.impostors;
   $("round-count").textContent = state.rounds;
   $("opt-hint").checked = state.showHint;
@@ -95,17 +99,27 @@ function renderSetup() {
   const chips = $("category-list");
   chips.innerHTML = "";
   Object.keys(CATEGORIES).forEach((cat) => {
-    const chip = el("button", { type: "button", className: "chip" + (state.categories.has(cat) ? " on" : ""), textContent: cat });
+    const chip = el("button", { type: "button", className: "chip", ariaPressed: String(state.categories.has(cat)), textContent: cat });
     chip.onclick = () => {
       if (state.categories.has(cat)) {
         if (state.categories.size > 1) state.categories.delete(cat);
       } else state.categories.add(cat);
       save(); renderSetup();
+      [...chips.children].find((c) => c.textContent === cat)?.focus();
     };
     chips.append(chip);
   });
 
   $("btn-start").disabled = n < 3;
+  $("btn-start").textContent = n < 3
+    ? `Falta${n === 2 ? "" : "n"} ${3 - n} jugador${n === 2 ? "" : "es"}`
+    : "Empezar partida";
+
+  const limits = { impostors: [state.impostors, maxImpostors()], rounds: [state.rounds, 5] };
+  document.querySelectorAll("[data-step]").forEach((b) => {
+    const [value, max] = limits[b.dataset.step];
+    b.disabled = Number(b.dataset.delta) < 0 ? value <= 1 : value >= max;
+  });
 }
 
 function clampImpostors() {
@@ -118,6 +132,7 @@ $("add-player-form").onsubmit = (e) => {
   const name = input.value.trim();
   if (!name) return;
   if (state.players.some((p) => normalize(p.name) === normalize(name))) {
+    $("player-hint").textContent = `Ya hay alguien que se llama ${name}.`;
     input.select();
     return;
   }
@@ -177,40 +192,29 @@ const aliveCivilians = () => aliveList().filter((i) => !game.impostors.has(i));
 
 // --- reparto ---
 function showReveal() {
-  const idx = game.revealOrder[game.revealIdx];
-  const player = state.players[idx];
-  const isImpostor = game.impostors.has(idx);
-  const card = $("reveal-card");
+  const player = state.players[game.revealOrder[game.revealIdx]];
+  const next = state.players[game.revealOrder[game.revealIdx + 1]];
 
-  card.classList.remove("flipped", "impostor");
+  // La nota se queda vacía hasta que la tocan: no puede asomarse la palabra anterior.
+  ["reveal-role", "reveal-word", "reveal-extra"].forEach((id) => { $(id).textContent = ""; });
+  $("reveal-card").classList.remove("lifted");
   $("reveal-name").textContent = player.name;
-  $("reveal-title").textContent = "Pásale el celular a…";
+  $("reveal-title").textContent = `Pásale el celular a ${player.name}`;
+  $("btn-reveal-next").textContent = next ? `Ocultar y pasar a ${next.name}` : "Ocultar y empezar";
   $("btn-reveal-next").disabled = true;
-
-  // Rellenar el reverso después de la animación para que no se asome el anterior.
-  setTimeout(() => {
-    if (isImpostor) {
-      card.classList.add("impostor");
-      $("reveal-role").textContent = "Tú eres";
-      $("reveal-word").textContent = "EL IMPOSTOR";
-      $("reveal-extra").textContent = state.showHint
-        ? `Categoría: ${game.category}. Finge que conoces la palabra.`
-        : "No tienes palabra. Escucha y finge.";
-    } else {
-      $("reveal-role").textContent = "Tu palabra es";
-      $("reveal-word").textContent = game.word;
-      $("reveal-extra").textContent = `Categoría: ${game.category}`;
-    }
-  }, 300);
-
   show("reveal");
 }
 
 $("reveal-card").onclick = () => {
   const card = $("reveal-card");
-  if (card.classList.contains("flipped")) return;
-  card.classList.add("flipped");
-  $("reveal-title").textContent = "Memorízala";
+  if (card.classList.contains("lifted")) return;
+  const isImpostor = game.impostors.has(game.revealOrder[game.revealIdx]);
+  $("reveal-role").textContent = isImpostor ? "No tienes palabra" : "Tu palabra es";
+  $("reveal-word").textContent = isImpostor ? "Eres el impostor" : game.word;
+  $("reveal-extra").textContent = isImpostor && !state.showHint
+    ? "Escucha y finge" : `Categoría: ${game.category}`;
+  card.classList.add("lifted");
+  $("reveal-title").textContent = "Que nadie más la vea";
   $("btn-reveal-next").disabled = false;
 };
 
@@ -242,7 +246,7 @@ function showClue() {
 
   const isLastTurn = game.clueIdx === game.clueOrder.length - 1;
   $("btn-clue-next").textContent = isLastTurn
-    ? (game.round >= game.maxRounds ? "Terminar pistas" : "Siguiente ronda")
+    ? (game.round >= game.maxRounds ? "Ir al debate" : "Siguiente ronda")
     : "Siguiente jugador";
 
   const ol = $("turn-order");
@@ -276,7 +280,7 @@ function renderTimer() {
 function stopTimer() {
   clearInterval(timerId);
   timerId = null;
-  $("btn-timer").textContent = "Iniciar temporizador";
+  $("btn-timer").textContent = "Iniciar tiempo";
 }
 
 function showDebate() {
@@ -313,13 +317,14 @@ function startVote(candidates) {
 
 function showVoter() {
   const voter = game.voters[game.voterIdx];
-  $("vote-title").textContent = `${state.players[voter].name}, tu voto`;
+  $("vote-title").textContent = `${state.players[voter].name}, vota`;
+  $("vote-help").textContent = "¿Quién crees que es el impostor?";
   const box = $("vote-options");
   box.innerHTML = "";
   game.candidates
     .filter((c) => c !== voter)
     .forEach((c) => {
-      const b = el("button", { className: "btn", textContent: state.players[c].name });
+      const b = el("button", { className: "btn candidate", textContent: state.players[c].name });
       b.onclick = () => castVote(c);
       box.append(b);
     });
@@ -331,13 +336,13 @@ function castVote(target) {
   game.voterIdx++;
   if (game.voterIdx < game.voters.length) {
     // Pantalla intermedia breve para pasar el celular sin que se vea el voto.
-    $("vote-title").textContent = "Voto registrado ✔";
+    $("vote-title").textContent = "Voto guardado";
+    $("vote-help").textContent = "Pasa el celular a la siguiente persona.";
     $("vote-options").innerHTML = "";
     const next = el("button", {
-      className: "btn big",
-      textContent: `Pasar a ${state.players[game.voters[game.voterIdx]].name}`,
+      className: "btn primary",
+      textContent: `Soy ${state.players[game.voters[game.voterIdx]].name}`,
     });
-    next.style.gridColumn = "1 / -1";
     next.onclick = showVoter;
     $("vote-options").append(next);
   } else {
@@ -365,16 +370,16 @@ function showTally() {
   actions.innerHTML = "";
 
   if (leaders.length > 1) {
-    $("tally-title").textContent = "¡Empate!";
-    const revote = el("button", { className: "btn big", textContent: "Desempate entre los más votados" });
+    $("tally-title").textContent = "Hay empate";
+    const revote = el("button", { className: "btn primary", textContent: "Votar el desempate" });
     revote.onclick = () => startVote(leaders);
-    const more = el("button", { className: "btn ghost", textContent: "Otra ronda de pistas" });
+    const more = el("button", { className: "btn link", textContent: "Otra ronda de pistas" });
     more.onclick = () => { game.maxRounds = Math.max(game.maxRounds, game.round + 1); startClueRound(); };
     actions.append(revote, more);
   } else {
     const accused = leaders[0];
-    $("tally-title").textContent = `Eligieron a ${state.players[accused].name}`;
-    const reveal = el("button", { className: "btn big", textContent: "Revelar su rol" });
+    $("tally-title").textContent = `Acusan a ${state.players[accused].name}`;
+    const reveal = el("button", { className: "btn primary", textContent: "Revelar su rol" });
     reveal.onclick = () => revealAccused(accused);
     actions.append(reveal);
   }
@@ -399,16 +404,16 @@ function revealAccused(accused) {
     return endGame("impostors", `${name} era inocente. Los impostores ya son mayoría.`);
   }
 
-  $("tally-title").textContent = `😬 ${name} era inocente`;
+  $("tally-title").textContent = `${name} era inocente`;
   $("tally-list").innerHTML = "";
   const actions = $("tally-actions");
   actions.innerHTML = "";
   const left = aliveImpostors().length;
   actions.append(el("p", {
-    className: "hint",
+    className: "lead",
     textContent: `${left === 1 ? "El impostor sigue" : `Siguen ${left} impostores`} entre ustedes.`,
   }));
-  const cont = el("button", { className: "btn big", textContent: "Otra ronda de pistas" });
+  const cont = el("button", { className: "btn primary", textContent: "Otra ronda de pistas" });
   cont.onclick = () => { game.maxRounds = game.round + 1; startClueRound(); };
   actions.append(cont);
 }
@@ -428,12 +433,12 @@ $("btn-guess-skip").onclick = () => afterCaught(`${state.players[game.lastCaught
 
 function afterCaught(msg) {
   if (aliveImpostors().length === 0) return endGame("civilians", msg);
-  $("tally-title").textContent = "🎯 ¡Atraparon a uno!";
+  $("tally-title").textContent = "Atraparon a uno";
   $("tally-list").innerHTML = "";
   const actions = $("tally-actions");
   actions.innerHTML = "";
-  actions.append(el("p", { className: "hint", textContent: `${msg} Pero aún queda impostor entre ustedes.` }));
-  const cont = el("button", { className: "btn big", textContent: "Otra ronda de pistas" });
+  actions.append(el("p", { className: "lead", textContent: `${msg} Pero aún queda impostor entre ustedes.` }));
+  const cont = el("button", { className: "btn primary", textContent: "Otra ronda de pistas" });
   cont.onclick = () => { game.maxRounds = game.round + 1; startClueRound(); };
   actions.append(cont);
   show("tally");
@@ -448,11 +453,11 @@ function endGame(winner, detail) {
   save();
 
   const impostorWin = winner === "impostors";
-  $("end-emoji").textContent = impostorWin ? "🕵️" : "🎉";
   $("end-title").textContent = impostorWin
-    ? (game.impostors.size > 1 ? "¡Ganan los impostores!" : "¡Gana el impostor!")
-    : "¡Ganan los civiles!";
+    ? (game.impostors.size > 1 ? "Ganan los impostores" : "Gana el impostor")
+    : "Ganan los civiles";
   $("end-detail").textContent = detail;
+  $("end-role").textContent = game.impostors.size > 1 ? "Los impostores eran" : "El impostor era";
   $("end-word").textContent = game.word;
   $("end-impostors").textContent = [...game.impostors].map((i) => state.players[i].name).join(", ");
 
@@ -462,7 +467,7 @@ function endGame(winner, detail) {
     .sort((a, b) => b.score - a.score)
     .forEach((p) => board.append(el("li", {}, [
       el("span", { textContent: p.name }),
-      el("strong", { textContent: `${p.score} pts` }),
+      el("strong", { textContent: `${p.score} punto${p.score === 1 ? "" : "s"}` }),
     ])));
 
   show("end");

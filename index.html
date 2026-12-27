@@ -2,158 +2,171 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <meta name="theme-color" content="#14121f" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4a3c" />
+  <meta name="description" content="Juego de palabras para 3 o más personas en un solo celular. Todos tienen la misma palabra, menos el impostor." />
   <title>El Impostor</title>
+  <link rel="preload" href="fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main id="app">
-    <!-- PANTALLA: CONFIGURACIÓN -->
+    <!-- CONFIGURACIÓN -->
     <section id="screen-setup" class="screen active">
-      <h1>🕵️ El Impostor</h1>
-      <p class="subtitle">Todos tienen la misma palabra… menos uno.</p>
-
-      <div class="card">
-        <h2>Jugadores</h2>
-        <form id="add-player-form" class="row">
-          <input id="player-name" type="text" placeholder="Nombre del jugador" maxlength="20" autocomplete="off" />
-          <button type="submit" class="btn small">Agregar</button>
-        </form>
-        <ul id="player-list" class="player-list"></ul>
-        <p class="hint" id="player-hint">Mínimo 3 jugadores.</p>
-      </div>
-
-      <div class="card">
-        <h2>Opciones</h2>
-        <label class="field">
-          <span>Impostores</span>
-          <div class="stepper">
-            <button type="button" class="btn small ghost" data-step="impostors" data-delta="-1">−</button>
-            <strong id="impostor-count">1</strong>
-            <button type="button" class="btn small ghost" data-step="impostors" data-delta="1">+</button>
-          </div>
-        </label>
-        <label class="field">
-          <span>Rondas de pistas</span>
-          <div class="stepper">
-            <button type="button" class="btn small ghost" data-step="rounds" data-delta="-1">−</button>
-            <strong id="round-count">2</strong>
-            <button type="button" class="btn small ghost" data-step="rounds" data-delta="1">+</button>
-          </div>
-        </label>
-        <label class="field check">
-          <span>Mostrar categoría al impostor</span>
-          <input type="checkbox" id="opt-hint" checked />
-        </label>
-        <h3>Categorías</h3>
-        <div id="category-list" class="chips"></div>
-      </div>
-
-      <button id="btn-start" class="btn big" disabled>Empezar partida</button>
-      <button id="btn-rules" class="btn ghost">¿Cómo se juega?</button>
-    </section>
-
-    <!-- PANTALLA: REPARTO DE PALABRAS -->
-    <section id="screen-reveal" class="screen">
-      <p class="step-label">Reparto secreto</p>
-      <h2 id="reveal-title">Pásale el celular a…</h2>
-      <div id="reveal-card" class="reveal-card">
-        <div class="reveal-front">
-          <span class="big-name" id="reveal-name"></span>
-          <span class="hint">Toca para ver tu palabra</span>
+      <header class="intro">
+        <h1>El impostor</h1>
+        <div class="notes" role="img" aria-label="Cuatro notas: tres dicen Pizza y una está en blanco">
+          <span class="note">Pizza</span>
+          <span class="note">Pizza</span>
+          <span class="note"></span>
+          <span class="note">Pizza</span>
         </div>
-        <div class="reveal-back">
-          <span id="reveal-role" class="role"></span>
-          <span id="reveal-word" class="word"></span>
-          <span id="reveal-extra" class="hint"></span>
+        <p class="lead">Todos reciben la misma palabra, menos uno. Descubran quién está fingiendo.</p>
+        <button id="btn-rules" class="btn link">Cómo se juega</button>
+      </header>
+
+      <div class="setup">
+        <div class="group">
+          <h2>Jugadores</h2>
+          <form id="add-player-form" class="add">
+            <input id="player-name" type="text" aria-label="Nombre del jugador" aria-describedby="player-hint" placeholder="Nombre" maxlength="20" autocomplete="off" enterkeyhint="done" />
+            <button type="submit" class="btn quiet">Agregar</button>
+          </form>
+          <p class="hint" id="player-hint" aria-live="polite"></p>
+          <ul id="player-list" class="player-list"></ul>
+        </div>
+
+        <div class="group">
+          <h2>Partida</h2>
+          <div class="field">
+            <span>Impostores</span>
+            <div class="stepper">
+              <button type="button" data-step="impostors" data-delta="-1" aria-label="Menos impostores">−</button>
+              <strong id="impostor-count" aria-live="polite">1</strong>
+              <button type="button" data-step="impostors" data-delta="1" aria-label="Más impostores">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Rondas de pistas</span>
+            <div class="stepper">
+              <button type="button" data-step="rounds" data-delta="-1" aria-label="Menos rondas">−</button>
+              <strong id="round-count" aria-live="polite">2</strong>
+              <button type="button" data-step="rounds" data-delta="1" aria-label="Más rondas">+</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>El impostor ve la categoría</span>
+            <input type="checkbox" id="opt-hint" checked />
+          </label>
+        </div>
+
+        <div class="group">
+          <h2>Categorías</h2>
+          <div id="category-list" class="chips"></div>
         </div>
       </div>
-      <button id="btn-reveal-next" class="btn big" disabled>Listo, ocultar y pasar</button>
-      <p class="hint">Que nadie más vea la pantalla 👀</p>
+
+      <div class="dock"><button id="btn-start" class="btn primary" disabled>Empezar partida</button></div>
     </section>
 
-    <!-- PANTALLA: PISTAS -->
-    <section id="screen-clues" class="screen">
-      <p class="step-label" id="clue-round-label">Ronda 1</p>
-      <h2>Turno de</h2>
-      <div class="turn-name" id="clue-player"></div>
-      <p class="prompt" id="clue-prompt"></p>
-      <p class="hint">Di en voz alta una palabra o frase relacionada con la palabra secreta. El impostor tiene que fingir.</p>
-      <button id="btn-clue-next" class="btn big">Siguiente jugador</button>
-      <button id="btn-skip-vote" class="btn ghost">Ir a votación ya</button>
-      <ol id="turn-order" class="turn-order"></ol>
-    </section>
-
-    <!-- PANTALLA: DEBATE -->
-    <section id="screen-debate" class="screen">
-      <p class="step-label">Debate</p>
-      <h2>¿Quién es el impostor?</h2>
-      <p class="hint">Discutan las pistas. Cuando estén listos, voten.</p>
-      <div class="timer" id="timer">2:00</div>
-      <div class="row center">
-        <button id="btn-timer" class="btn small ghost">Iniciar temporizador</button>
-        <button id="btn-more-round" class="btn small ghost">Otra ronda de pistas</button>
+    <!-- REPARTO -->
+    <section id="screen-reveal" class="screen stage">
+      <h2 id="reveal-title"></h2>
+      <div class="secret">
+        <div id="reveal-back" class="note secret-word" aria-live="polite">
+          <span id="reveal-role"></span>
+          <strong id="reveal-word"></strong>
+          <span id="reveal-extra"></span>
+        </div>
+        <button id="reveal-card" class="note secret-cover">
+          <strong id="reveal-name"></strong>
+          <span>Toca para ver tu nota</span>
+        </button>
       </div>
-      <button id="btn-go-vote" class="btn big">Votar</button>
+      <button id="btn-reveal-next" class="btn primary" disabled></button>
     </section>
 
-    <!-- PANTALLA: VOTACIÓN -->
-    <section id="screen-vote" class="screen">
-      <p class="step-label">Votación secreta</p>
-      <h2 id="vote-title"></h2>
-      <p class="hint">Elige a quién crees que es el impostor.</p>
+    <!-- PISTAS -->
+    <section id="screen-clues" class="screen stage">
+      <p class="status" id="clue-round-label"></p>
+      <h2 class="poster" id="clue-player"></h2>
+      <p class="note prompt" id="clue-prompt"></p>
+      <p class="hint">Responde en voz alta, sin decir la palabra.</p>
+      <ol id="turn-order" class="turn-order" aria-label="Orden de turnos"></ol>
+      <div class="actions">
+        <button id="btn-clue-next" class="btn primary"></button>
+        <button id="btn-skip-vote" class="btn link">Pasar al debate</button>
+      </div>
+    </section>
+
+    <!-- DEBATE -->
+    <section id="screen-debate" class="screen stage">
+      <h2 class="poster">¿Quién está fingiendo?</h2>
+      <p class="lead">Comparen las pistas y voten cuando estén listos.</p>
+      <div class="timer-row">
+        <div class="timer" id="timer" role="timer">2:00</div>
+        <button id="btn-timer" class="btn quiet">Iniciar tiempo</button>
+      </div>
+      <div class="actions">
+        <button id="btn-go-vote" class="btn primary">Votar</button>
+        <button id="btn-more-round" class="btn link">Otra ronda de pistas</button>
+      </div>
+    </section>
+
+    <!-- VOTACIÓN -->
+    <section id="screen-vote" class="screen stage">
+      <h2 class="poster" id="vote-title"></h2>
+      <p class="lead" id="vote-help"></p>
       <div id="vote-options" class="vote-options"></div>
     </section>
 
-    <!-- PANTALLA: RESULTADO DE LA VOTACIÓN -->
-    <section id="screen-tally" class="screen">
-      <p class="step-label">Resultados</p>
-      <h2 id="tally-title"></h2>
-      <ul id="tally-list" class="tally-list"></ul>
-      <div id="tally-actions"></div>
+    <!-- RESULTADO DE LA VOTACIÓN -->
+    <section id="screen-tally" class="screen stage">
+      <h2 class="poster" id="tally-title"></h2>
+      <ul id="tally-list" class="scores"></ul>
+      <div id="tally-actions" class="actions"></div>
     </section>
 
-    <!-- PANTALLA: ADIVINAR PALABRA -->
-    <section id="screen-guess" class="screen">
-      <p class="step-label">Última oportunidad</p>
-      <h2><span id="guess-name"></span>, ¡te atraparon!</h2>
-      <p class="hint">Si adivinas la palabra secreta, ganas igual.</p>
-      <input id="guess-input" type="text" placeholder="¿Cuál era la palabra?" autocomplete="off" />
-      <button id="btn-guess" class="btn big">Adivinar</button>
-      <button id="btn-guess-skip" class="btn ghost">No sé, me rindo</button>
+    <!-- ADIVINAR -->
+    <section id="screen-guess" class="screen stage">
+      <h2 class="poster"><span id="guess-name"></span>, te atraparon</h2>
+      <p class="lead">Si adivinas la palabra secreta, ganas de todos modos.</p>
+      <input id="guess-input" type="text" aria-label="Palabra secreta" placeholder="La palabra era…" autocomplete="off" enterkeyhint="done" />
+      <div class="actions">
+        <button id="btn-guess" class="btn primary">Adivinar</button>
+        <button id="btn-guess-skip" class="btn link">Me rindo</button>
+      </div>
     </section>
 
-    <!-- PANTALLA: FIN -->
-    <section id="screen-end" class="screen">
-      <div class="end-emoji" id="end-emoji"></div>
-      <h1 id="end-title"></h1>
-      <p id="end-detail" class="subtitle"></p>
-      <div class="card">
-        <p>La palabra era: <strong id="end-word"></strong></p>
-        <p>Impostor(es): <strong id="end-impostors"></strong></p>
+    <!-- FIN -->
+    <section id="screen-end" class="screen stage">
+      <h2 class="poster" id="end-title"></h2>
+      <p id="end-detail" class="lead"></p>
+      <div class="note answer">
+        <span>La palabra era</span>
+        <strong id="end-word"></strong>
+        <span><span id="end-role"></span> <b id="end-impostors"></b></span>
       </div>
-      <div class="card">
-        <h2>Marcador</h2>
-        <ul id="scoreboard" class="tally-list"></ul>
+      <h3>Marcador</h3>
+      <ul id="scoreboard" class="scores"></ul>
+      <div class="actions">
+        <button id="btn-again" class="btn primary">Jugar otra vez</button>
+        <button id="btn-to-setup" class="btn link">Cambiar jugadores</button>
       </div>
-      <button id="btn-again" class="btn big">Jugar otra vez</button>
-      <button id="btn-to-setup" class="btn ghost">Cambiar jugadores</button>
     </section>
 
     <!-- REGLAS -->
-    <dialog id="rules-dialog">
-      <h2>¿Cómo se juega?</h2>
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <h2 id="rules-title">Cómo se juega</h2>
       <ol>
-        <li>Agrega a los jugadores (mínimo 3) y elige categorías.</li>
-        <li>Pasen el celular: cada quien ve su palabra en secreto. El impostor <strong>no tiene palabra</strong>.</li>
-        <li>Por turnos, cada jugador dice algo relacionado con la palabra. Ni muy obvio (el impostor la adivinaría) ni muy vago (sospecharán de ti).</li>
-        <li>El impostor escucha, finge y miente para pasar desapercibido.</li>
-        <li>Debatan y voten en secreto quién es el impostor.</li>
-        <li>Si atrapan al impostor, tiene una última oportunidad: si adivina la palabra, gana igual.</li>
+        <li>Pasen el celular. Cada quien ve su nota en secreto; la del impostor no tiene palabra.</li>
+        <li>Por turnos, respondan la pregunta pensando en la palabra. Si eres muy obvio, el impostor la adivina. Si eres muy vago, sospecharán de ti.</li>
+        <li>El impostor escucha, finge y miente.</li>
+        <li>Debatan y voten en secreto.</li>
+        <li>Si atrapan al impostor, todavía puede ganar adivinando la palabra.</li>
       </ol>
-      <p><strong>Puntos:</strong> los civiles ganan 1 punto si atrapan al impostor. El impostor gana 2 si escapa o adivina la palabra.</p>
-      <button class="btn" id="btn-close-rules">Entendido</button>
+      <p>Cada civil gana 1 punto si atrapan al impostor. El impostor gana 2 si escapa o adivina.</p>
+      <button class="btn primary" id="btn-close-rules">Entendido</button>
     </dialog>
   </main>
 
