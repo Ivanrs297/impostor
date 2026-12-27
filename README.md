@@ -46,3 +46,13 @@ La página se publica sola al subir cambios a `main`. El servidor se publica apa
 ```bash
 cd server && npm run deploy
 ```
+
+## Límites
+
+El servidor está pensado para no salir del plan gratis de Cloudflare. Los topes y la caducidad de las salas están en `server/src/limits.js`, y los límites por dirección IP en `server/wrangler.jsonc`. Para probarlos sin esperar:
+
+```bash
+cd server && npx wrangler dev --port 8788 --var ACELERAR:200
+```
+
+Y en otra terminal, dentro de `server/`: `node test/caduca.mjs`.

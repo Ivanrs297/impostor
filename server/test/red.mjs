@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 const URL_ = process.argv[2] ?? "http://127.0.0.1:8787";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const { code, hostToken } = await (await fetch(`${URL_}/salas`, { method: "POST" })).json();
+const headers = { Origin: URL_.includes("127.0.0.1") ? "http://127.0.0.1" : "https://ivanrs297.github.io" };
+const { code, hostToken } = await (await fetch(`${URL_}/salas`, { method: "POST", headers })).json();
 
 function phone(first) {
   const p = { msgs: [], view: null, token: null, closed: null };
-  p.ws = new WebSocket(`${URL_.replace(/^http/, "ws")}/salas/${code}`);
+  p.ws = new WebSocket(`${URL_.replace(/^http/, "ws")}/salas/${code}`, { headers });
   p.ws.onopen = () => p.ws.send(JSON.stringify(first));
   p.ws.onclose = (e) => { p.closed = e.code; };
   p.ws.onmessage = ({ data }) => {
@@ -79,7 +80,7 @@ host.send("leave");
 await until(() => all[1].view.host === all[1].view.you || all[2].view.host === all[2].view.you, "nuevo organizador");
 [all[1], all[2]].forEach((p) => p.ws.close());
 
-const ghost = new WebSocket(`${URL_.replace(/^http/, "ws")}/salas/ZZZZZ`);
+const ghost = new WebSocket(`${URL_.replace(/^http/, "ws")}/salas/ZZZZZ`, { headers });
 const gone = await new Promise((r) => { ghost.onmessage = (e) => r(JSON.parse(e.data).t); });
 assert.equal(gone, "gone");
 console.log("Partida completa por red: todo bien");

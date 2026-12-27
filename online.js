@@ -4,6 +4,8 @@ const SALAS_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
   ? "http://127.0.0.1:8787"
   : "https://impostor-salas.ivanrs297.workers.dev";
 
+const MAX_RETRIES = 12;
+
 const room = {
   code: null,
   ws: null,
@@ -55,9 +57,9 @@ function connect() {
 
   // Un celular bloqueado puede dejar la conexión muerta sin avisar.
   ws.beat = setInterval(() => {
-    if (Date.now() - lastSeen > 35000) return lost();
+    if (Date.now() - lastSeen > 70000) return lost();
     if (ws.readyState === WebSocket.OPEN) ws.send("ping");
-  }, 15000);
+  }, 30000);
 
   ws.onopen = () => {
     const token = store.get(tokenKey());
@@ -73,13 +75,17 @@ function connect() {
     if (code === 4001) return exit("Abriste la sala en otra pestaña.");
     if (code === 4003) { store.remove(tokenKey()); return exit("El organizador te quitó de la sala."); }
     if (code === 4000 || code === 4004) return;
+    if (code === 4005) return closeSocket(); // tardó en poner su nombre: se conecta al enviarlo
     lost();
   };
 
   function lost() {
     if (room.ws !== ws) return;
     closeSocket();
-    room.retryId = setTimeout(connect, Math.min(8000, 700 * 2 ** room.retry++));
+    // En segundo plano no insiste: se reconecta al volver a la página.
+    if (document.visibilityState === "visible" && room.retry < MAX_RETRIES) {
+      room.retryId = setTimeout(connect, Math.min(30000, 700 * 2 ** room.retry++));
+    }
     if (room.view) renderRoom();
   }
 }
@@ -116,6 +122,10 @@ function receive(msg) {
       room.joined = false;
       room.view = null;
       openJoin();
+      break;
+    case "closed":
+      store.remove(tokenKey());
+      exit(msg.message);
       break;
     case "gone":
       store.remove(tokenKey());
@@ -202,8 +212,8 @@ $("join-form").onsubmit = async (e) => {
   }
   try {
     const response = await fetch(`${SALAS_URL}/salas`, { method: "POST" });
-    if (!response.ok) throw new Error(response.status);
-    const { code, hostToken } = await response.json();
+    const { code, hostToken, message } = await response.json();
+    if (!response.ok) return joinError(message);
     if (!$("screen-join").classList.contains("active")) return;
     room.code = code;
     room.pending = { t: "join", name, hostToken };
@@ -254,7 +264,12 @@ function renderRoom() {
 
 function notices() {
   const v = room.view;
-  if (!room.ws) return [h("p", { className: "notice", role: "status" }, "Sin conexión. Reconectando…")];
+  if (!room.ws) {
+    return [room.retry < MAX_RETRIES
+      ? h("p", { className: "notice", role: "status" }, "Sin conexión. Reconectando…")
+      : h("div", { className: "notice" }, h("span", {}, "No se pudo reconectar."),
+        button("room-retry", "Intentar de nuevo", "quiet", () => { room.retry = 0; connect(); renderRoom(); }))];
+  }
   if (v.claimAt === null || isHost()) return [];
   const wait = v.claimAt - (Date.now() + room.clockOffset);
   if (wait > 0) {
@@ -533,4 +548,10 @@ setInterval(() => {
 
 // ---------- entrada por QR ----------
 const scanned = new URLSearchParams(location.search).get("sala")?.trim().toUpperCase();
+// Olvida los accesos guardados de otras salas: ya caducaron.
+try {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith("impostor:sala:") && k !== `impostor:sala:${scanned}`)
+    .forEach((k) => localStorage.removeItem(k));
+} catch { /* sin almacenamiento */ }
 if (scanned && /^[A-Z0-9]{5}$/.test(scanned)) openRoom(scanned);
