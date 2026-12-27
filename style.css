@@ -90,13 +90,13 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 #code-input { text-transform: uppercase; }
 #code-input::placeholder { text-transform: none; }
-.intro { display: grid; justify-items: start; gap: 20px; }
+.intro { display: grid; justify-items: start; gap: 20px; container-type: inline-size; }
 .intro h1 {
-  font-size: clamp(3.75rem, 20vw, 6.5rem);
+  font-size: min(18cqi, 7.75rem);
+  white-space: nowrap;
   font-weight: 800;
   line-height: .86;
   letter-spacing: -.04em;
-  max-width: min-content;
   margin-left: -.05em;
 }
 .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 440px; }
@@ -228,7 +228,6 @@ dialog :focus-visible { outline-color: var(--ink); }
     margin-inline: auto;
   }
   .intro { gap: 28px; }
-  .intro h1 { font-size: clamp(4.5rem, 9.2vw, 7.75rem); }
   .stage.active { padding-top: 56px; }
 }
 
