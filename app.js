@@ -186,6 +186,25 @@ $("btn-start").onclick = startGame;
 $("btn-single").onclick = () => { renderSetup(); show("setup"); };
 $("btn-home").onclick = () => show("home");
 
+// ---------- preguntas guía ----------
+// Salen como de una baraja: ninguna se repite hasta que salen todas, también entre partidas.
+const PROMPTS_KEY = "impostor:preguntas";
+let usedPrompts = [];
+try { usedPrompts = JSON.parse(localStorage.getItem(PROMPTS_KEY)) || []; } catch { /* sin almacenamiento */ }
+let lastPrompt = null;
+
+function nextPrompt() {
+  let fresh = PROMPTS.filter((p) => !usedPrompts.includes(p));
+  if (!fresh.length) {
+    usedPrompts = [];
+    fresh = PROMPTS.filter((p) => p !== lastPrompt);
+  }
+  lastPrompt = pick(fresh);
+  usedPrompts.push(lastPrompt);
+  try { localStorage.setItem(PROMPTS_KEY, JSON.stringify(usedPrompts)); } catch { /* sin almacenamiento */ }
+  return lastPrompt;
+}
+
 // ---------- partida ----------
 function startGame() {
   const category = pick([...state.categories]);
@@ -269,7 +288,7 @@ function showClue() {
   $("clue-round-label").textContent = `Ronda ${game.round} de ${game.maxRounds}`;
   $("clue-player").textContent = state.players[idx].name;
   $("clue-mascot").replaceChildren(mascot(state.players[idx].mascot, "live"));
-  $("clue-prompt").textContent = pick(PROMPTS);
+  $("clue-prompt").textContent = nextPrompt();
 
   const isLastTurn = game.clueIdx === game.clueOrder.length - 1;
   $("btn-clue-next").textContent = isLastTurn

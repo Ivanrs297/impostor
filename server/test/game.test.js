@@ -153,3 +153,21 @@ test("mascotas: una distinta para cada quien", () => {
   assert.equal(a.mascot, b.mascot);
   assert.equal(viewFor(r.s, a.id, [], 0).players[0].mascot, a.mascot);
 });
+
+test("las preguntas no se repiten en la sala hasta que salen todas", () => {
+  const r = room(4);
+  const total = globalThis.PROMPTS.length;
+  const seen = [];
+  while (seen.length < total * 2) {
+    r.go("start"); r.go("clues");
+    seen.push(r.s.game.prompt);
+    for (let i = 0; i < 20 && r.s.game.phase === "clues"; i++) {
+      r.go("next");
+      if (r.s.game.phase === "clues") seen.push(r.s.game.prompt);
+    }
+    r.s.game = null;         // partida nueva en la misma sala
+  }
+  assert.equal(new Set(seen.slice(0, total)).size, total);
+  assert.equal(new Set(seen.slice(total, total * 2)).size, total);
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1]);
+});

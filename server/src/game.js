@@ -47,6 +47,7 @@ export function newRoom(code, hostToken) {
     gameNo: 0,
     step: 0,                 // cambia en cada avance; evita que un doble toque se salte un turno
     used: [],
+    usedPrompts: [],         // preguntas ya salidas en esta sala; no se repiten hasta agotarlas
   };
 }
 
@@ -186,7 +187,7 @@ const handlers = {
     const g = s.game;
     if (g.idx + 1 < g.order.length) {
       g.idx++;
-      newPrompt(g);
+      newPrompt(s);
       s.step++;
     } else if (g.round < g.maxRounds) startRound(s);
     else startDebate(s);
@@ -265,8 +266,17 @@ const handlers = {
   },
 };
 
-function newPrompt(g) {
-  g.prompt = pick(PROMPTS.filter((p) => p !== g.prompt));
+// Saca preguntas como de una baraja: ninguna se repite en la sala hasta que salen todas.
+function newPrompt(s) {
+  const g = s.game;
+  s.usedPrompts ??= [];      // salas guardadas antes de que existiera el campo
+  let fresh = PROMPTS.filter((p) => !s.usedPrompts.includes(p));
+  if (!fresh.length) {
+    s.usedPrompts = [];
+    fresh = PROMPTS.filter((p) => p !== g.prompt);
+  }
+  g.prompt = pick(fresh);
+  s.usedPrompts.push(g.prompt);
 }
 
 function startRound(s) {
@@ -279,7 +289,7 @@ function startRound(s) {
     const swap = g.order.findIndex((id) => !g.impostors.includes(id));
     [g.order[0], g.order[swap]] = [g.order[swap], g.order[0]];
   }
-  newPrompt(g);
+  newPrompt(s);
   enter(s, "clues");
 }
 
