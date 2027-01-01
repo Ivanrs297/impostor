@@ -35,6 +35,7 @@ function show(screen) {
   const active = $(`screen-${screen}`);
   active.classList.add("active");
   window.scrollTo(0, 0);
+  placeRestart(screen, active);
   const heading = active.querySelector("h1, h2");
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -182,7 +183,7 @@ document.querySelectorAll("[data-step]").forEach((btn) => {
 $("opt-hint").onchange = (e) => { state.showHint = e.target.checked; save(); };
 $("btn-rules").onclick = () => $("rules-dialog").showModal();
 $("btn-close-rules").onclick = () => $("rules-dialog").close();
-$("btn-start").onclick = startGame;
+$("btn-start").onclick = () => startGame();
 $("btn-single").onclick = () => { renderSetup(); show("setup"); };
 $("btn-home").onclick = () => show("home");
 
@@ -206,9 +207,10 @@ function nextPrompt() {
 }
 
 // ---------- partida ----------
-function startGame() {
+function startGame(previousWord = null) {
   const category = pick([...state.categories]);
-  const word = pick(CATEGORIES[category]);
+  const words = CATEGORIES[category].filter((w) => w !== previousWord);
+  const word = pick(words.length ? words : CATEGORIES[category]);
   const indices = state.players.map((_, i) => i);
   const impostors = new Set(shuffle(indices).slice(0, state.impostors));
 
@@ -227,8 +229,30 @@ function startGame() {
     voterIdx: 0,
     log: [],
     maxRounds: state.rounds,
+    previousWord,
   };
+  $("reveal-notice").hidden = !previousWord;
+  $("reveal-notice").textContent = previousWord ? `Partida reiniciada. La palabra anterior era “${previousWord}”.` : "";
   showReveal();
+}
+
+// --- reiniciar ---
+// Durante la partida se puede cortar y empezar otra con los mismos jugadores y otra palabra, sin puntos.
+const PLAYING_SCREENS = ["reveal", "clues", "debate", "vote", "tally", "guess"];
+const restartRow = el("div", { className: "actions" }, [
+  el("button", { id: "btn-restart", type: "button", className: "btn link", textContent: "Reiniciar con otra palabra",
+    onclick: restartGame }),
+]);
+
+function placeRestart(screen, section) {
+  if (PLAYING_SCREENS.includes(screen)) section.append(restartRow);
+  else restartRow.remove();
+}
+
+function restartGame() {
+  if (!game || !confirm("¿Reiniciar la partida? Se elige otra palabra y otro impostor, y nadie gana puntos.")) return;
+  stopTimer();
+  startGame(game.word);
 }
 
 const aliveList = () => [...game.alive];
@@ -521,7 +545,7 @@ function endGame(winner, detail) {
   show("end");
 }
 
-$("btn-again").onclick = startGame;
+$("btn-again").onclick = () => startGame();
 $("btn-to-setup").onclick = () => { renderSetup(); show("setup"); };
 
 // ---------- inicio ----------

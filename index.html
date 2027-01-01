@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["WebApplication", "Game"], "name": "El Impostor", "url": "https://finge.pages.dev/", "image": "https://finge.pages.dev/og.png", "description": "Juego de fiesta gratis en español, para 3 a 20 personas. Todos reciben la misma palabra, menos el impostor. Crea una sala, comparte el QR y descubran quién finge.", "inLanguage": "es", "applicationCategory": "GameApplication", "operatingSystem": "Cualquiera, desde el navegador", "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 20}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
   <link rel="preload" href="fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <main id="app">
@@ -128,6 +128,7 @@
     <!-- REPARTO -->
     <section id="screen-reveal" class="screen stage">
       <h2 id="reveal-title"></h2>
+      <p id="reveal-notice" class="notice" hidden></p>
       <div class="secret">
         <div id="reveal-back" class="note secret-word" aria-live="polite">
           <span id="reveal-role"></span>
@@ -237,11 +238,11 @@
     </dialog>
   </main>
 
-  <script src="words.js?v=8"></script>
-  <script src="mascots.js?v=8"></script>
-  <script src="sounds.js?v=8"></script>
-  <script src="app.js?v=8"></script>
-  <script src="vendor/qrcode.js?v=8"></script>
-  <script src="online.js?v=8"></script>
+  <script src="words.js?v=9"></script>
+  <script src="mascots.js?v=9"></script>
+  <script src="sounds.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="vendor/qrcode.js?v=9"></script>
+  <script src="online.js?v=9"></script>
 </body>
 </html>
