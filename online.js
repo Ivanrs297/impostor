@@ -258,7 +258,8 @@ function renderRoom() {
       h("span", { className: "status" }, `Sala ${v.code}`),
       h("div", { className: "bar-end" }, soundButton("room-sound"), button("room-leave", "Salir", "link", leaveRoom))),
     ...notices(),
-    ...phases[v.phase](v, v.game).flat().filter(Boolean));
+    ...phases[v.phase](v, v.game).flat().filter(Boolean),
+    restartButton(v));
 
   if ($("room-guess") && draft) $("room-guess").value = draft;
   if (advanced) {
@@ -290,6 +291,17 @@ function notices() {
     h("span", {}, `${hostName()} se desconectó.`),
     wait <= 0 && button("room-claim", "Organizar yo", "quiet", () => send("claimHost")))];
 }
+
+// El organizador puede cortar la partida y empezar otra con los mismos jugadores y otra palabra.
+function restartButton(v) {
+  if (!isHost() || ["lobby", "end"].includes(v.phase)) return null;
+  return h("div", { className: "actions" }, button("room-restart", "Reiniciar con otra palabra", "link", () => {
+    if (confirm("¿Reiniciar la partida? Se elige otra palabra y otro impostor, y nadie gana puntos.")) send("restart");
+  }));
+}
+
+const restartNotice = (g) => g.previousWord && h("p", { className: "notice" },
+  `${hostName()} reinició la partida. La palabra anterior era “${g.previousWord}”.`);
 
 function leaveRoom() {
   const playingNow = !["lobby", "end"].includes(room.view.phase);
@@ -414,7 +426,7 @@ const phases = {
     if (!g.member || done) {
       return [
         h("h2", { className: "poster" }, g.member ? "Guarda el secreto" : "Repartiendo notas"),
-        outsider(g), count, actions(start, noteButton(g)),
+        restartNotice(g), outsider(g), count, actions(start, noteButton(g)),
       ];
     }
     const next = button("room-ready", "Ya la vi, ocultar", "primary", () => { room.noteOpen = false; send("ready"); }, { disabled: !room.noteOpen });
@@ -429,7 +441,7 @@ const phases = {
         next.disabled = false;
       },
     }, h("strong", {}, nameOf(me())), h("span", {}, "Toca para ver tu nota"));
-    return [h("h2", {}, "Que nadie más la vea"), h("div", { className: "secret" }, back, cover), next];
+    return [h("h2", {}, "Que nadie más la vea"), restartNotice(g), h("div", { className: "secret" }, back, cover), next];
   },
 
   clues(v, g) {

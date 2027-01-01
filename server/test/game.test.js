@@ -171,3 +171,28 @@ test("las preguntas no se repiten en la sala hasta que salen todas", () => {
   assert.equal(new Set(seen.slice(total, total * 2)).size, total);
   for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1]);
 });
+
+test("el organizador reinicia la partida con otra palabra y sin puntos", () => {
+  const r = room(4);
+  assert.throws(() => r.go("restart", {}, r.ids[1]), GameError);
+  r.go("restart");
+  assert.equal(r.s.game, null);              // en la sala de espera no hace nada
+  for (const phase of ["reveal", "clues", "debate", "vote"]) {
+    r.go("start");
+    if (phase !== "reveal") r.go("clues");
+    if (phase === "debate" || phase === "vote") r.go("debate");
+    if (phase === "vote") r.go("vote");
+    assert.equal(r.s.game.phase, phase);
+    const { word, no } = r.s.game;
+    r.go("restart", { step: -1 });           // vale aunque el celular venga de un paso anterior
+    const g = r.s.game;
+    assert.equal(g.phase, "reveal");
+    assert.equal(g.no, no + 1);
+    assert.notEqual(g.word, word);
+    assert.equal(g.previousWord, word);
+    assert.deepEqual(g.members, r.ids);
+    assert.equal(viewFor(r.s, r.ids[1], r.ids, 0).game.previousWord, word);
+    assert.ok(r.s.players.every((p) => p.score === 0));
+    r.s.game = null;
+  }
+});

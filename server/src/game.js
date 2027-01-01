@@ -86,7 +86,7 @@ export function leave(s, id, onlineIds) {
 
 // ---------- acciones ----------
 const HOST_ACTIONS = new Set(["options", "kick", "start", "clues", "next", "debate", "timer", "moreRound",
-  "vote", "closeVote", "revote", "reveal", "skipGuess", "lobby"]);
+  "vote", "closeVote", "revote", "reveal", "skipGuess", "lobby", "restart"]);
 // Acciones que hacen avanzar la partida: solo valen si se enviaron viendo el paso actual.
 const STEP_ACTIONS = new Set(["start", "clues", "next", "debate", "moreRound", "vote", "closeVote", "revote",
   "reveal", "skipGuess", "lobby", "cast", "guess"]);
@@ -94,6 +94,7 @@ const PHASES = {
   ready: ["reveal"], clues: ["reveal"], next: ["clues"], debate: ["clues"], timer: ["debate"],
   moreRound: ["debate", "tally", "between"], vote: ["debate"], cast: ["vote"], closeVote: ["vote"],
   revote: ["tally"], reveal: ["tally"], guess: ["guess"], skipGuess: ["guess"], lobby: ["end"],
+  restart: ["reveal", "clues", "debate", "vote", "tally", "guess", "between"],
 };
 
 export function act(s, id, msg, now) {
@@ -264,6 +265,15 @@ const handlers = {
     s.game = null;
     s.step++;
   },
+
+  // Corta la partida sin dar puntos y empieza otra con los mismos jugadores y otra palabra.
+  restart(s) {
+    if (s.players.length < MIN_PLAYERS) fail(`Se necesitan al menos ${MIN_PLAYERS} jugadores.`);
+    const word = s.game.word;
+    s.game = null;
+    handlers.start(s);
+    s.game.previousWord = word;
+  },
 };
 
 // Saca preguntas como de una baraja: ninguna se repite en la sala hasta que salen todas.
@@ -367,6 +377,7 @@ export function viewFor(s, id, onlineIds, now) {
     case "reveal":
       v.ready = g.ready;
       v.members = g.members;
+      v.previousWord = g.previousWord ?? null;
       break;
     case "clues":
       Object.assign(v, { round: g.round, maxRounds: g.maxRounds, order: g.order, idx: g.idx, prompt: g.prompt });
